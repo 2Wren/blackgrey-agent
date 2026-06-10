@@ -1,0 +1,60 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app/backend
+      - AGENT_BASE_URL=${AGENT_BASE_URL:-}
+      - AGENT_API_KEY=${AGENT_API_KEY:-}
+      - AGENT_MODEL=${AGENT_MODEL:-}
+      - AGENT_MAX_STEPS=${AGENT_MAX_STEPS:-12}
+      - AGENT_TIMEOUT=${AGENT_TIMEOUT:-20}
+      - AGENT_EVIDENCE_FRESHNESS_HOURS=${AGENT_EVIDENCE_FRESHNESS_HOURS:-24}
+      - BLACKGREY_DB=data/blackgrey.db
+      - SOURCE_CONFIG_PATH=config/sources.json
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./backend:/app/backend
+      - ./scripts:/app/scripts
+      - ./public:/app/public
+      - ./docs:/app/docs
+
+  worker:
+    build: .
+    command: ["python", "scripts/worker.py", "--interval", "30", "--db", "data/blackgrey.db", "--config", "config/sources.json", "--worker-id", "docker-worker"]
+    environment:
+      - PYTHONPATH=/app/backend
+      - AGENT_BASE_URL=${AGENT_BASE_URL:-}
+      - AGENT_API_KEY=${AGENT_API_KEY:-}
+      - AGENT_MODEL=${AGENT_MODEL:-}
+      - AGENT_TIMEOUT=${AGENT_TIMEOUT:-20}
+      - BLACKGREY_DB=data/blackgrey.db
+      - SOURCE_CONFIG_PATH=config/sources.json
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./backend:/app/backend
+      - ./scripts:/app/scripts
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["production-shape"]
+    environment:
+      POSTGRES_DB: blackgrey
+      POSTGRES_USER: blackgrey
+      POSTGRES_PASSWORD: blackgrey
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["production-shape"]
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres-data:

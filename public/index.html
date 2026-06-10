@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0c0f" />
+    <title>黑灰产情报分析 Agent · 情报研判终端</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800;900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="chat-column" id="workspace">
+        <header class="chat-header">
+          <div class="brand">
+            <div class="brand-mark"><span>灰</span></div>
+            <div class="brand-text">
+              <span class="kicker">BLACKGREY · INTELLIGENCE TERMINAL</span>
+              <h1>黑灰产情报分析 Agent</h1>
+              <p>Agent Harness · 工具自主调度 · 证据优先</p>
+            </div>
+          </div>
+          <button class="secondary" id="new-chat" type="button">＋ 新建研判</button>
+        </header>
+
+        <section class="conversation">
+          <div class="messages" id="messages"></div>
+          <form class="composer" id="agent-form">
+            <textarea id="agent-input" rows="3" placeholder="例如：有没有关于 “TRAE” 的相关线索？"></textarea>
+            <div class="composer-row">
+              <span id="composer-hint">证据不足时，Agent 会明确说明并展示采集失败原因。</span>
+              <button type="submit" id="run-button">运行 Agent</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section class="insight-column">
+        <header class="insight-header">
+          <div class="insight-title">
+            <span class="kicker">WORKBENCH</span>
+            <strong>研判工作台</strong>
+            <span>报告 · 证据 · 配置</span>
+          </div>
+          <section class="system-card">
+            <div class="status-dot"></div>
+            <div>
+              <strong id="system-pill">连接中</strong>
+              <span id="system-subtitle">正在读取 harness 状态</span>
+            </div>
+          </section>
+        </header>
+        <div class="tabs" role="tablist" aria-label="分析结果">
+          <button class="tab active" data-tab="report" type="button">报告</button>
+          <button class="tab" data-tab="evidence" type="button">证据</button>
+          <button class="tab" data-tab="config" type="button">配置</button>
+        </div>
+
+        <section class="tab-page active" id="tab-report">
+          <div class="report" id="report"></div>
+        </section>
+
+        <div class="step-list visually-hidden" id="step-list" aria-hidden="true"></div>
+
+        <section class="tab-page" id="tab-evidence">
+          <section class="panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">OVERVIEW</span>
+                <h3>数据概览</h3>
+              </div>
+            </div>
+            <div class="stats-grid" id="stats-grid"></div>
+          </section>
+          <section class="panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">EVIDENCE CHAIN</span>
+                <h3>线索证据链</h3>
+              </div>
+              <div class="filter-bar" id="evidence-filters"></div>
+            </div>
+            <div class="item-list" id="evidence-chain-list"></div>
+          </section>
+        </section>
+
+        <section class="tab-page" id="tab-config">
+          <section class="context-box panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">CONTEXT</span>
+                <h3>业务上下文</h3>
+              </div>
+            </div>
+            <label>
+              企业 / 品牌
+              <input id="profile-brand" placeholder="例如：TRAE" />
+            </label>
+            <label>
+              重点关键词
+              <textarea id="profile-keywords" rows="4" placeholder="品牌别名、App 名、域名、账号体系，每行一个"></textarea>
+            </label>
+            <button class="secondary full" id="apply-profile" type="button">应用到问题</button>
+          </section>
+
+          <section class="auth-panel panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">PLATFORM AUTH</span>
+                <h3>平台授权</h3>
+                <p class="meta">用于小红书 / 闲鱼实时搜索。优先使用浏览器登录态；Docker 无法弹窗时可粘贴 Cookie。</p>
+              </div>
+              <button type="button" class="secondary" id="auth-refresh">刷新</button>
+            </div>
+            <div class="auth-grid">
+              <article class="auth-card" data-auth-card="goofish">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">闲鱼</div>
+                    <div class="meta" id="auth-goofish-status">未检查</div>
+                  </div>
+                  <span class="badge" id="auth-goofish-badge">待授权</span>
+                </div>
+                <div class="auth-actions">
+                  <button type="button" class="secondary" data-auth-start="goofish">打开登录窗口</button>
+                  <button type="button" data-auth-complete="goofish">保存授权</button>
+                  <button type="button" class="secondary" data-auth-clear="goofish">清除</button>
+                </div>
+                <label>
+                  Cookie 授权
+                  <textarea id="cookie-goofish" rows="3" placeholder="Docker 或无法弹窗时，粘贴 goofish.com 的 Cookie"></textarea>
+                </label>
+                <button type="button" class="secondary" data-cookie-save="goofish">保存 Cookie</button>
+              </article>
+              <article class="auth-card" data-auth-card="xhs">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">小红书</div>
+                    <div class="meta" id="auth-xhs-status">未检查</div>
+                  </div>
+                  <span class="badge" id="auth-xhs-badge">待授权</span>
+                </div>
+                <div class="auth-actions">
+                  <button type="button" class="secondary" data-auth-start="xhs">打开登录窗口</button>
+                  <button type="button" data-auth-complete="xhs">保存授权</button>
+                  <button type="button" class="secondary" data-auth-clear="xhs">清除</button>
+                </div>
+                <label>
+                  Cookie 授权
+                  <textarea id="cookie-xhs" rows="3" placeholder="Docker 或无法弹窗时，粘贴 xiaohongshu.com 的 Cookie"></textarea>
+                </label>
+                <button type="button" class="secondary" data-cookie-save="xhs">保存 Cookie</button>
+              </article>
+            </div>
+            <div class="notice" id="auth-message">授权只保存到本地 data/secrets，不会上传到外部服务。</div>
+          </section>
+
+          <form class="source-form panel-block" id="source-form">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">AD-HOC INGEST</span>
+                <h3>临时采集</h3>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label>
+                数据源
+                <select id="source-type">
+                  <option value="manual_upload">手动上传</option>
+                  <option value="xhs">小红书</option>
+                  <option value="goofish">闲鱼</option>
+                  <option value="rss">论坛 RSS/Atom</option>
+                </select>
+              </label>
+              <label>
+                名称
+                <input id="source-name" placeholder="临时数据源" />
+              </label>
+            </div>
+            <label>
+              关键词 / 订阅地址
+              <input id="source-target" placeholder="TRAE 或 https://forum.example.com/feed.xml" />
+            </label>
+            <label>
+              文字线索
+              <textarea id="source-text" rows="4" placeholder="粘贴聊天记录、帖子正文、评论、账号介绍等"></textarea>
+            </label>
+            <label>
+              链接
+              <textarea id="source-links" rows="3" placeholder="每行一个链接"></textarea>
+            </label>
+            <div class="form-grid">
+              <label>
+                图片
+                <input id="source-image" placeholder="图片 URL 或本地路径" />
+              </label>
+              <label>
+                图片 OCR 文本
+                <input id="source-image-text" placeholder="如果已有识别文字，填这里" />
+              </label>
+            </div>
+            <button type="submit">采集并入库</button>
+          </form>
+
+          <section class="panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">CONFIGURED SOURCES</span>
+                <h3>已配置数据源</h3>
+              </div>
+            </div>
+            <div class="item-list" id="source-list"></div>
+          </section>
+          <section class="panel-block">
+            <div class="section-head">
+              <div class="sh-title">
+                <span class="kicker">INGEST RUNS</span>
+                <h3>采集运行记录</h3>
+              </div>
+            </div>
+            <div class="item-list" id="source-run-list"></div>
+          </section>
+        </section>
+
+      </section>
+
+      <aside class="history-sidebar" aria-label="历史研判">
+        <header class="history-header">
+          <div class="sh-title">
+            <span class="kicker">HISTORY</span>
+            <h2>历史研判</h2>
+          </div>
+          <button type="button" class="secondary icon-refresh" id="history-refresh" title="刷新历史" aria-label="刷新历史">↻</button>
+        </header>
+        <div class="history-list item-list" id="run-list"></div>
+      </aside>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

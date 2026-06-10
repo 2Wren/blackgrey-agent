@@ -1,0 +1,60 @@
+{
+  "sources": [
+    {
+      "id": "manual-notes",
+      "source_type": "manual_upload",
+      "name": "运营手动上传",
+      "enabled": false,
+      "options": {
+        "text": "这里放运营粘贴的聊天记录、帖子正文或评论内容",
+        "links": [
+          "https://example.com/post/123"
+        ],
+        "images": [
+          {
+            "path": "data/imports/screenshot.png",
+            "ocr_text": "如果已有图片识别文字，可以填在这里"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forum-rss",
+      "source_type": "rss",
+      "name": "论坛 RSS/Atom",
+      "enabled": false,
+      "target": "https://forum.example.com/feed.xml",
+      "options": {
+        "feeds": [
+          "https://forum.example.com/feed.xml"
+        ]
+      }
+    },
+    {
+      "id": "xhs-keyword",
+      "source_type": "xhs",
+      "name": "小红书关键词",
+      "enabled": false,
+      "target": "TRAE",
+      "options": {
+        "mode": "browser",
+        "keyword": "TRAE",
+        "storage_state_path": "data/secrets/xhs_state.json",
+        "limit": 20
+      }
+    },
+    {
+      "id": "goofish-keyword",
+      "source_type": "goofish",
+      "name": "闲鱼关键词",
+      "enabled": false,
+      "target": "TRAE",
+      "options": {
+        "mode": "browser",
+        "keyword": "TRAE",
+        "storage_state_path": "data/secrets/goofish_state.json",
+        "max_pages": 1
+      }
+    }
+  ]
+}

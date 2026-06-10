@@ -1,0 +1,19 @@
+[project]
+name = "blackgrey-agent"
+version = "1.0.0"
+description = "工具驱动的黑灰产情报分析 Agent Harness"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "pydantic>=2.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]
