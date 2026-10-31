@@ -1,4 +1,4 @@
-# 黑灰产情报分析 Agent（Bytedance AI全栈挑战赛课题）
+# 黑灰产情报分析 Agent
 
 黑灰产情报分析 Agent 是一个面向企业外部风险监测的 LLM-first Agent Harness 系统。它把分散在运营上传、小红书、闲鱼、RSS/Atom 等来源中的情报线索，自动转化为可追溯的风险报告、证据链和结构化实体库。
 
